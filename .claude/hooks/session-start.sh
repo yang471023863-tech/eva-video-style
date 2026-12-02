@@ -22,6 +22,13 @@ rm -rf "$MAGS"
 cp -r "$REPO/course/ai-video-course" "$MAGS"
 chmod +x "$MAGS"/scripts/* "$EVA"/scripts/*.sh 2>/dev/null || true
 
+# 2b. 江城斜黑体：存在私有仓库 claude-backup 里（公开仓库不放字体）。
+#     开会话时同时选了 claude-backup 才有；没有就跳过，剪片时退回 Noto Sans SC。
+JC="$REPO/../claude-backup/fonts/江城斜黑体"
+if [ -d "$JC" ]; then
+  cp "$JC"/*.ttf "$MAGS/fonts/" && echo "江城斜黑体已装入 $MAGS/fonts"
+fi
+
 # 3. ffmpeg（要带 libass 字幕）
 if ! ffmpeg -hide_banner -filters 2>/dev/null | grep -c " subtitles " >/dev/null; then
   apt-get update
