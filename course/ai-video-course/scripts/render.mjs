@@ -5,6 +5,7 @@
  *   node scripts/render.mjs SECTION/index.html --out out/sec/s1.mp4      full section -> silent H.264 MP4
  *   node scripts/render.mjs SECTION/index.html --stills out/check --times 1,4.5,9   PNG stills for layout checks
  *   node scripts/render.mjs SECTION/index.html --cues out/s1_cues.json             dump sound cues only
+ *   竖版 2K 成片：--size 1080x1920 --scale 1.3333（输出 1440×2560）
  *
  * Options: --fps 30  --from SECONDS  --to SECONDS  --crf 16  --browser /path/to/chromium
  * The page must follow the contract in engine/engine.js (READY, END, renderAt, imgWait).
@@ -27,7 +28,8 @@ if (!pw) { console.error('Install Playwright first: npm i playwright  (or playwr
 
 const browser = await pw.chromium.launch({ executablePath: opt('browser', process.env.CHROME) || undefined, args: ['--allow-file-access-from-files', '--disable-web-security', '--font-render-hinting=none'] });
 const [VW, VH] = opt('size', '1920x1080').split('x').map(Number);   // 竖屏传 --size 1080x1920
-const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 });
+const SCALE = +opt('scale', 1);   // 出 2K：--size 1080x1920 --scale 1.3333 → 1440×2560（版式不变，按更高像素渲染，字更清楚）
+const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: SCALE });
 page.on('pageerror', e => console.error('[page error]', e.message));
 await page.goto(pathToFileURL(resolve(entry)).href);
 await page.waitForFunction(() => window.READY);
